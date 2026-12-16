@@ -6,8 +6,24 @@
       console.error("Invalid obfuscated contact link.");
       return;
     }
-    const link = document.createElement("a");
-    link.href = `${scheme}:${encoded.split("").reverse().join("")}`;
+    const link = document.createElement(scheme === "mailto" ? "button" : "a");
+    if (scheme === "mailto") {
+      link.type = "button";
+      link.addEventListener("click", () => {
+        const action = document.createElement("a");
+        action.href = `${scheme}:${encoded.split("").reverse().join("")}`;
+        action.className = "obfuscated-contact";
+        action.hidden = true;
+        document.body.append(action);
+        try {
+          action.click();
+        } finally {
+          action.remove();
+        }
+      });
+    } else {
+      link.href = `${scheme}:${encoded.split("").reverse().join("")}`;
+    }
     link.className = placeholder.className;
     link.textContent = placeholder.textContent;
     placeholder.replaceWith(link);

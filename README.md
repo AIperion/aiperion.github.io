@@ -300,10 +300,12 @@ The legal pages use the site's typography and spacing, with a responsive
 provider/contact grid and a single-column reading layout rather than source-template styling.
 Email and phone details use readable obfuscated text in the contact section and
 legal and privacy notices. Generated HTML stores reversed contact values instead of plain
-addresses or `mailto:`/`tel:` links. JavaScript restores clickable links while
-leaving the displayed text obfuscated; without JavaScript, the text remains
-readable for manual contact. This deters basic scraping, not JavaScript-capable
-bots or access to the public source repository.
+addresses or `mailto:`/`tel:` links. JavaScript enhances email text into a native
+button and creates a temporary mail link only on click or keyboard activation,
+removing it immediately afterward. Phone links are restored on load. The displayed
+text stays obfuscated; without JavaScript, it remains readable for manual contact.
+This reduces passive DOM scraping, not determined bots that activate controls,
+decode the published values or access the public source repository and its history.
 Biography, metadata and contact identities are unchanged.
 
 The AIPERION Penpot file's **Website - Startup** page contains editable desktop

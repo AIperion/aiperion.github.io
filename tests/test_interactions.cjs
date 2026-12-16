@@ -981,9 +981,8 @@ async function legalNoticeJourney(width, kind = "impressum") {
       assert.equal(await page.locator(".legal-translation-note a").getAttribute("href"),
         new URL(germanRoute, base).pathname);
     }
-    assert.equal(await page.locator(".legal-copy a[href^='mailto:']").getAttribute("href"),
-      "mailto:info@aiperion.de");
-    assert.equal(await page.locator(".legal-copy a[href^='mailto:']").textContent(),
+    assert.equal(await page.locator("a[href^='mailto:']").count(), 0);
+    assert.equal(await page.locator(".legal-copy button.obfuscated-contact").textContent(),
       "info [at] aiperion [dot] de");
     assert.equal(await page.locator(".legal-copy a[href^='tel:']").textContent(),
       "08133 / 907 12 30");
@@ -1019,17 +1018,30 @@ async function maskedContactJourney(width) {
         window.activatedContact = link.getAttribute("href");
       });
     });
-    const links = page.locator("a.obfuscated-contact");
+    const links = page.locator("a.obfuscated-contact, button.obfuscated-contact");
     assert.equal(await links.count(), route === "" || route === "de/" ? 1 : 2);
     for (let index = 0; index < await links.count(); index++) {
       const link = links.nth(index);
-      const href = await link.getAttribute("href");
+      const email = await link.evaluate((element) => element.tagName === "BUTTON");
+      const href = email ? "mailto:info@aiperion.de" : await link.getAttribute("href");
+      assert.equal(await page.locator("a[href^='mailto:']").count(), 0);
       assert.equal(await link.textContent(),
         href.startsWith("tel:") ? "08133 / 907 12 30" : "info [at] aiperion [dot] de");
       assert.ok(["mailto:info@aiperion.de", "tel:+4981339071230"].includes(href));
       await link.focus();
       await page.keyboard.press("Enter");
       assert.equal(await page.evaluate(() => window.activatedContact), href);
+      if (email) {
+        for (const activation of ["Space", "click"]) {
+          await page.evaluate(() => { window.activatedContact = null; });
+          if (activation === "click") await link.click();
+          else await page.keyboard.press(activation);
+          assert.equal(await page.evaluate(() => window.activatedContact), href);
+          assert.equal(await page.locator("a[href^='mailto:']").count(), 0);
+          assert.equal(await link.getAttribute("data-contact-value"), null);
+          assert.equal(await link.getAttribute("href"), null);
+        }
+      }
     }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   }
